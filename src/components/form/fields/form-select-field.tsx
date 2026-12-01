@@ -1,5 +1,4 @@
 import { DirectionProvider, useDirection } from "@/components/ui/direction";
-import type { FieldValues } from "react-hook-form";
 import {
   Select,
   SelectContent,
@@ -11,12 +10,12 @@ import { ControlledField, type FieldProps } from "./controlled-field";
 
 export type SelectOption = { value: string; label: string };
 
-export function FormSelectField<T extends FieldValues>({
+export function FormSelectField({
   options,
   placeholder = "انتخاب کنید",
   dir,
   ...props
-}: FieldProps<T> & {
+}: FieldProps & {
   options: readonly SelectOption[];
   placeholder?: string;
   dir?: "rtl" | "ltr";
@@ -26,22 +25,16 @@ export function FormSelectField<T extends FieldValues>({
 
   return (
     <DirectionProvider direction={direction}>
-      <ControlledField {...props}>
+      <ControlledField<string | null> {...props}>
         {(field, state) => (
           <Select<string>
             items={options}
             modal={false}
             name={field.name}
-            value={field.value ?? null}
-            onValueChange={field.onChange}
+            value={field.state.value ?? null}
+            onValueChange={field.handleChange}
           >
-            <SelectTrigger
-              {...state}
-              dir={direction}
-              ref={field.ref}
-              onBlur={field.onBlur}
-              className="w-full"
-            >
+            <SelectTrigger {...state} dir={direction} className="w-full">
               <SelectValue placeholder={placeholder} />
             </SelectTrigger>
             <SelectContent dir={direction} alignItemWithTrigger={false}>

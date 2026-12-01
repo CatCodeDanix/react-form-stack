@@ -1,5 +1,7 @@
 # form-stack
 
+This is the TanStack Form variant. The local `main` branch contains the React Hook Form baseline.
+
 Three Persian RTL form demos use shadcn/ui with Base UI and share the same OpenAPI contract and local Axios mock. You can run the app and Storybook independently.
 
 ## Form approaches
@@ -45,6 +47,10 @@ vpr test:coverage
 ```
 
 `vp test` runs the unit and API contract tests in Node and reuses all seven Storybook interactions in Chromium. It also checks the app switcher and Select layout. Use `vp test --project unit` to run the Node suite by itself. The coverage command writes an HTML report to `coverage/index.html` and measures authored TypeScript and React source, excluding generated clients and test files. It requires at least 90% line and statement coverage and 85% branch and function coverage.
+
+## Form state
+
+TanStack Form provides typed field bindings, validation state, and invite rows. The app validates with the generated Zod schemas and parses their output before sending it through the existing Axios and TanStack Query mutations. Submission errors map to the form alert or to a specific field such as `members[1].email`.
 
 ## UI components
 

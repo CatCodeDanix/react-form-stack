@@ -1,17 +1,13 @@
+import { getBy } from "@tanstack/react-form";
 import { isAxiosError } from "axios";
-import { get, type FieldPath, type FieldValues, type UseFormReturn } from "react-hook-form";
 
 const fallback = "خطایی در ارتباط با سرور رخ داد. لطفاً دوباره تلاش کنید.";
 const rootKeys = new Set(["detail", "non_field_errors"]);
 
-export function applyServerErrors<T extends FieldValues>(
-  error: unknown,
-  { getValues, setError }: Pick<UseFormReturn<T>, "getValues" | "setError">,
-) {
+export function toServerError(error: unknown, values: unknown) {
   const response = isAxiosError(error) ? error.response : undefined;
-  const values = getValues();
+  const fields: Record<string, string> = {};
   const rootMessages: string[] = [];
-  let mapped = false;
 
   function walk(value: unknown, path = "") {
     if (
@@ -21,13 +17,13 @@ export function applyServerErrors<T extends FieldValues>(
       const message = (Array.isArray(value) ? value.join(" ") : value).trim();
       if (!message) return;
 
+      const fieldPath = path.replace(/\.(\d+)(?=\.|$)/g, "[$1]");
       if (
         path &&
         !path.split(".").some((key) => rootKeys.has(key)) &&
-        get(values, path) !== undefined
+        getBy(values, fieldPath) !== undefined
       ) {
-        setError(path as FieldPath<T>, { type: "server", message });
-        mapped = true;
+        fields[fieldPath] = message;
       } else {
         rootMessages.push(message);
       }
@@ -40,7 +36,8 @@ export function applyServerErrors<T extends FieldValues>(
 
   if (response?.status === 400 || response?.status === 422) walk(response.data);
 
-  if (rootMessages.length || !mapped) {
-    setError("root.serverError", { type: "server", message: rootMessages.join(" ") || fallback });
-  }
+  return {
+    form: rootMessages.join(" ") || (Object.keys(fields).length === 0 ? fallback : undefined),
+    fields,
+  };
 }

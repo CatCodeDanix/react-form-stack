@@ -1,35 +1,30 @@
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
-import { useForm } from "react-hook-form";
+import { useAppForm } from "@/components/form/use-app-form";
 import { createTagMutation } from "@/api/generated/@tanstack/react-query.gen";
-import { applyServerErrors } from "@/lib/form/apply-server-errors";
-import {
-  tagFormSchema,
-  toTagFormDefaults,
-  toTagPayload,
-  type TagFormValues,
-} from "../schemas/tag-form.schema";
+import { toServerError } from "@/lib/form/to-server-error";
+import { tagFormSchema, toTagFormDefaults, toTagPayload } from "../schemas/tag-form.schema";
 
 export function useTagForm() {
-  const form = useForm({
-    resolver: zodResolver(tagFormSchema),
-    defaultValues: toTagFormDefaults(),
-    mode: "onTouched",
-  });
   const mutation = useMutation(createTagMutation());
 
-  async function onSubmit(values: TagFormValues) {
-    try {
-      await mutation.mutateAsync({ body: toTagPayload(values) });
-      form.reset(toTagFormDefaults());
-    } catch (error) {
-      applyServerErrors(error, form);
-    }
-  }
+  const form = useAppForm({
+    defaultValues: toTagFormDefaults(),
+    validators: {
+      onChange: tagFormSchema,
+      onSubmitAsync: async ({ value }) => {
+        const body = toTagPayload(tagFormSchema.parse(value));
+        try {
+          await mutation.mutateAsync({ body });
+        } catch (error) {
+          return toServerError(error, value);
+        }
+      },
+    },
+    onSubmit: ({ formApi }) => formApi.reset(),
+  });
 
   return {
     form,
-    onSubmit,
     isPending: mutation.isPending,
     success: mutation.isSuccess ? "برچسب با موفقیت ثبت شد." : undefined,
   };

@@ -1,5 +1,6 @@
 import { composeStories } from "@storybook/react-vite";
-import { describe, test } from "vite-plus/test";
+import { describe, expect, test } from "vite-plus/test";
+import { page } from "vite-plus/test/browser";
 import * as projectStories from "@/features/projects/components/project-form.stories";
 import * as tagStories from "@/features/tags/components/tag-form.stories";
 import * as inviteStories from "@/features/team-invites/components/team-invite-form.stories";
@@ -11,6 +12,16 @@ const invites = composeStories(inviteStories);
 describe("tag form", () => {
   test("validates, selects a category, and creates a tag", () => tags.CreateDefault.run());
   test("shows duplicate slug errors next to the input", () => tags.ServerFieldError.run());
+
+  test("saves a tag after its duplicate slug is corrected", async () => {
+    await tags.ServerFieldError.run();
+    const slug = page.getByRole("textbox", { name: "شناسه برچسب" });
+
+    await slug.fill("available");
+    await expect.element(slug).toHaveAttribute("aria-invalid", "false");
+    await page.getByRole("button", { name: "ثبت برچسب" }).click();
+    await expect.element(page.getByRole("status")).toHaveTextContent("برچسب با موفقیت ثبت شد.");
+  });
 });
 
 describe("project form", () => {

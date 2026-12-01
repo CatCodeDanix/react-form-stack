@@ -27,3 +27,4 @@ storybook-static/
 coverage/
 test-results/
 .vite-hooks/_/
+.vitest/

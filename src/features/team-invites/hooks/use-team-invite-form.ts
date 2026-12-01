@@ -1,41 +1,38 @@
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
-import { useForm } from "react-hook-form";
+import { useAppForm } from "@/components/form/use-app-form";
 import { createTeamInviteMutation } from "@/api/generated/@tanstack/react-query.gen";
-import { applyServerErrors } from "@/lib/form/apply-server-errors";
+import { toServerError } from "@/lib/form/to-server-error";
 import {
   teamInviteFormSchema,
   toTeamInviteDefaults,
   toTeamInvitePayload,
-  type TeamInviteFormValues,
 } from "../schemas/team-invite-form.schema";
 
 export function useTeamInviteForm() {
-  const form = useForm({
-    resolver: zodResolver(teamInviteFormSchema),
-    defaultValues: toTeamInviteDefaults(),
-    mode: "onTouched",
-  });
   const mutation = useMutation(createTeamInviteMutation());
 
-  function reset() {
-    form.reset(toTeamInviteDefaults());
-    mutation.reset();
-  }
-
-  async function onSubmit(values: TeamInviteFormValues) {
-    try {
-      await mutation.mutateAsync({ body: toTeamInvitePayload(values) });
-      form.reset(toTeamInviteDefaults());
-    } catch (error) {
-      applyServerErrors(error, form);
-    }
-  }
+  const form = useAppForm({
+    defaultValues: toTeamInviteDefaults(),
+    validators: {
+      onChange: teamInviteFormSchema,
+      onSubmitAsync: async ({ value }) => {
+        const body = toTeamInvitePayload(teamInviteFormSchema.parse(value));
+        try {
+          await mutation.mutateAsync({ body });
+        } catch (error) {
+          return toServerError(error, value);
+        }
+      },
+    },
+    onSubmit: ({ formApi }) => formApi.reset(),
+  });
 
   return {
     form,
-    onSubmit,
-    reset,
+    reset: () => {
+      form.reset();
+      mutation.reset();
+    },
     isPending: mutation.isPending,
     success: mutation.isSuccess ? "دعوت‌نامه‌ها با موفقیت ارسال شدند." : undefined,
   };

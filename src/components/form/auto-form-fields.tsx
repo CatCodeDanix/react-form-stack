@@ -1,15 +1,12 @@
-import type { ReactNode } from "react";
-import { useFormContext, type FieldValues, type Path, type UseFormReturn } from "react-hook-form";
+import type { ComponentType, ReactNode } from "react";
 import { z } from "zod";
 import { cn } from "@/lib/utils";
-import { FormSelectField, type SelectOption } from "./fields/form-select-field";
-import { FormSwitchField } from "./fields/form-switch-field";
-import { FormTextField } from "./fields/form-text-field";
-import { FormTextareaField } from "./fields/form-textarea-field";
+import type { SelectOption } from "./fields/form-select-field";
+import type { FormFieldComponents } from "./use-app-form";
 
 type FieldType = "switch" | "select" | "textarea" | "text" | "number" | "email" | "url";
 
-export type FieldUIConfig<T extends FieldValues, Output extends FieldValues = T> = {
+export type FieldUIConfig = {
   label?: string;
   placeholder?: string;
   description?: string;
@@ -19,7 +16,7 @@ export type FieldUIConfig<T extends FieldValues, Output extends FieldValues = T>
   colSpan?: 1 | 2;
   hidden?: boolean;
   required?: boolean;
-  render?: (form: UseFormReturn<T, unknown, Output>) => ReactNode;
+  render?: () => ReactNode;
 };
 
 function unwrap(schema: z.core.$ZodType): z.ZodType {
@@ -38,19 +35,20 @@ function unwrap(schema: z.core.$ZodType): z.ZodType {
   return schema;
 }
 
-export function AutoFormFields<T extends FieldValues, Output extends FieldValues = T>({
+export function AutoFormFields<Name extends string>({
   schema,
+  Field,
   columns = 1,
   order,
   config,
 }: {
   schema: z.ZodObject;
   columns?: 1 | 2;
-  order?: Path<T>[];
-  config?: Partial<Record<Path<T>, FieldUIConfig<T, Output>>>;
+  Field: ComponentType<{ name: Name; children: (field: FormFieldComponents) => ReactNode }>;
+  order?: Name[];
+  config?: Partial<Record<Name, FieldUIConfig>>;
 }) {
-  const form = useFormContext<T, unknown, Output>();
-  const schemaFields = Object.keys(schema.shape) as Path<T>[];
+  const schemaFields = Object.keys(schema.shape) as Name[];
   const names = [...new Set([...(order ?? []), ...schemaFields])];
 
   return (
@@ -71,7 +69,6 @@ export function AutoFormFields<T extends FieldValues, Output extends FieldValues
                 ? "select"
                 : "text");
         const props = {
-          name,
           label: ui?.label ?? name,
           placeholder: ui?.placeholder,
           description: ui?.description,
@@ -84,12 +81,18 @@ export function AutoFormFields<T extends FieldValues, Output extends FieldValues
             : []);
         const render = ui?.render;
 
-        let control: ReactNode;
-        if (render) control = render(form);
-        else if (type === "switch") control = <FormSwitchField<T> {...props} />;
-        else if (type === "select") control = <FormSelectField<T> {...props} options={options} />;
-        else if (type === "textarea") control = <FormTextareaField<T> {...props} />;
-        else control = <FormTextField<T> {...props} type={type} required={ui?.required} />;
+        const control = render ? (
+          render()
+        ) : (
+          <Field name={name}>
+            {(field) => {
+              if (type === "switch") return <field.Switch {...props} />;
+              if (type === "select") return <field.Select {...props} options={options} />;
+              if (type === "textarea") return <field.Textarea {...props} />;
+              return <field.Text {...props} type={type} required={ui?.required} />;
+            }}
+          </Field>
+        );
 
         return (
           <div

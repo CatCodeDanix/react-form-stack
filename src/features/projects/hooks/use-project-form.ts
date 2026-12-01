@@ -1,45 +1,49 @@
-import { zodResolver } from "@hookform/resolvers/zod";
+import { useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { useForm } from "react-hook-form";
+import { useAppForm } from "@/components/form/use-app-form";
 import {
   createProjectMutation,
   updateProjectMutation,
 } from "@/api/generated/@tanstack/react-query.gen";
 import type { ProjectDetail } from "@/api/generated/types.gen";
-import { applyServerErrors } from "@/lib/form/apply-server-errors";
+import { toServerError } from "@/lib/form/to-server-error";
 import {
   projectFormSchema,
   toProjectFormDefaults,
   toProjectPayload,
-  type ProjectFormValues,
 } from "../schemas/project-form.schema";
 
 export function useProjectForm(initialData?: ProjectDetail) {
-  const form = useForm({
-    resolver: zodResolver(projectFormSchema),
-    defaultValues: toProjectFormDefaults(initialData),
-    mode: "onTouched",
-  });
-  const { reset } = form;
   const create = useMutation(createProjectMutation());
   const update = useMutation(updateProjectMutation());
   const mutation = initialData ? update : create;
+  const savedProject = useRef<ProjectDetail | undefined>(undefined);
+  const [defaults, setDefaults] = useState(() => toProjectFormDefaults(initialData));
 
-  async function onSubmit(values: ProjectFormValues) {
-    const body = toProjectPayload(values);
-    try {
-      const saved = initialData
-        ? await update.mutateAsync({ path: { id: initialData.id }, body })
-        : await create.mutateAsync({ body });
-      reset(toProjectFormDefaults(initialData ? saved : undefined));
-    } catch (error) {
-      applyServerErrors(error, form);
-    }
-  }
+  const form = useAppForm({
+    defaultValues: defaults,
+    validators: {
+      onChange: projectFormSchema,
+      onSubmitAsync: async ({ value }) => {
+        const body = toProjectPayload(projectFormSchema.parse(value));
+        try {
+          savedProject.current = initialData
+            ? await update.mutateAsync({ path: { id: initialData.id }, body })
+            : await create.mutateAsync({ body });
+        } catch (error) {
+          return toServerError(error, value);
+        }
+      },
+    },
+    onSubmit: ({ formApi }) => {
+      const nextDefaults = toProjectFormDefaults(initialData ? savedProject.current : undefined);
+      setDefaults(nextDefaults);
+      formApi.reset(nextDefaults);
+    },
+  });
 
   return {
     form,
-    onSubmit,
     isPending: mutation.isPending,
     success:
       mutation.isSuccess && (!initialData || mutation.data.id === initialData.id)

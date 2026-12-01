@@ -1,6 +1,6 @@
 import { AutoFormFields, FormShell } from "@/components/form";
 import { useTagForm } from "../hooks/use-tag-form";
-import { tagFormSchema, type TagFormInput, type TagFormValues } from "../schemas/tag-form.schema";
+import { tagFormSchema, type TagFormInput } from "../schemas/tag-form.schema";
 
 export function TagForm() {
   const submission = useTagForm();
@@ -15,7 +15,8 @@ export function TagForm() {
       }}
       submitLabel="ثبت برچسب"
     >
-      <AutoFormFields<TagFormInput, TagFormValues>
+      <AutoFormFields<keyof TagFormInput>
+        Field={submission.form.AppField}
         schema={tagFormSchema}
         config={{
           name: { label: "نام برچسب", required: true, placeholder: "مثلاً پیگیری" },

@@ -20,6 +20,10 @@ export const CreateDefault: Story = {
 
     await expect(canvas.getByText("سطح ۱ · رندر خودکار")).toBeVisible();
     await expect(submit).toBeDisabled();
+    await expect(name).toHaveAttribute("aria-invalid", "false");
+    await userEvent.click(name);
+    await userEvent.tab();
+    await expect(await canvas.findByText("نام برچسب را وارد کنید.")).toBeVisible();
     await userEvent.type(name, "پیگیری");
     await userEvent.click(submit);
     await expect(await canvas.findByText("شناسه برچسب را وارد کنید.")).toBeVisible();

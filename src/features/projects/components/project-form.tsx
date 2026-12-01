@@ -1,11 +1,7 @@
 import type { ProjectDetail } from "@/api/generated/types.gen";
 import { AutoFormFields, FormShell } from "@/components/form";
 import { useProjectForm } from "../hooks/use-project-form";
-import {
-  projectFormSchema,
-  type ProjectFormInput,
-  type ProjectFormValues,
-} from "../schemas/project-form.schema";
+import { projectFormSchema, type ProjectFormInput } from "../schemas/project-form.schema";
 import { ProjectBudgetField } from "./project-budget-field";
 
 export function ProjectForm({ initialData }: { initialData?: ProjectDetail }) {
@@ -25,7 +21,8 @@ function ProjectFormContent({ initialData }: { initialData?: ProjectDetail }) {
       }}
       submitLabel={initialData ? "ذخیره تغییرات" : "ثبت پروژه"}
     >
-      <AutoFormFields<ProjectFormInput, ProjectFormValues>
+      <AutoFormFields<keyof ProjectFormInput>
+        Field={submission.form.AppField}
         schema={projectFormSchema}
         columns={2}
         order={["title", "status", "budget", "website", "description"]}
@@ -39,7 +36,14 @@ function ProjectFormContent({ initialData }: { initialData?: ProjectDetail }) {
               { value: "archived", label: "بایگانی‌شده" },
             ],
           },
-          budget: { render: () => <ProjectBudgetField />, colSpan: 2 },
+          budget: {
+            render: () => (
+              <submission.form.AppField name="budget">
+                {() => <ProjectBudgetField />}
+              </submission.form.AppField>
+            ),
+            colSpan: 2,
+          },
           website: {
             label: "وب‌سایت (اختیاری)",
             type: "url",

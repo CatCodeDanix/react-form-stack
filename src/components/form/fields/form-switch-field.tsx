@@ -1,15 +1,14 @@
-import type { FieldValues } from "react-hook-form";
 import { Switch } from "@/components/ui/switch";
 import { ControlledField, type FieldProps } from "./controlled-field";
 
-export function FormSwitchField<T extends FieldValues>({
+export function FormSwitchField({
   dir,
   expanded,
   controls,
   ...props
-}: FieldProps<T> & { dir?: "rtl" | "ltr"; expanded?: boolean; controls?: string }) {
+}: FieldProps & { dir?: "rtl" | "ltr"; expanded?: boolean; controls?: string }) {
   return (
-    <ControlledField {...props} inline>
+    <ControlledField<boolean> {...props} inline>
       {(field, state) => (
         <Switch
           {...state}
@@ -17,10 +16,8 @@ export function FormSwitchField<T extends FieldValues>({
           render={<button type="button" />}
           dir={dir}
           name={field.name}
-          ref={field.ref}
-          checked={Boolean(field.value)}
-          onCheckedChange={field.onChange}
-          onBlur={field.onBlur}
+          checked={Boolean(field.state.value)}
+          onCheckedChange={field.handleChange}
           aria-expanded={expanded}
           aria-controls={controls}
         />

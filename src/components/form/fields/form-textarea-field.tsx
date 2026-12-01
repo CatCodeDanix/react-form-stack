@@ -1,21 +1,21 @@
-import type { FieldValues } from "react-hook-form";
 import { Textarea } from "@/components/ui/textarea";
 import { ControlledField, type FieldProps } from "./controlled-field";
 
-export function FormTextareaField<T extends FieldValues>({
+export function FormTextareaField({
   placeholder,
   dir,
   ...props
-}: FieldProps<T> & { placeholder?: string; dir?: "rtl" | "ltr" }) {
+}: FieldProps & { placeholder?: string; dir?: "rtl" | "ltr" }) {
   return (
-    <ControlledField {...props}>
+    <ControlledField<string | undefined> {...props}>
       {(field, state) => (
         <Textarea
-          {...field}
+          name={field.name}
           {...state}
           dir={dir}
           placeholder={placeholder}
-          value={field.value ?? ""}
+          value={field.state.value ?? ""}
+          onChange={(event) => field.handleChange(event.target.value)}
         />
       )}
     </ControlledField>
