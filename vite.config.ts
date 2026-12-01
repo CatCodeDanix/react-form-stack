@@ -5,6 +5,7 @@ import { defineConfig, lazyPlugins } from "vite-plus";
 import { playwright } from "vite-plus/test/browser-playwright";
 
 export default defineConfig({
+  base: "/react-form-stack/",
   plugins: lazyPlugins(() => [react(), tailwindcss()]),
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   fmt: { ignorePatterns: ["src/api/generated/**"] },
