@@ -1,29 +1,39 @@
-# Logs
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
+# Dependencies, build output, and caches
+node_modules/
+dist/
+dist-ssr/
+storybook-static/
+coverage/
+test-results/
+playwright-report/
+.vite/
+.vitest/
+.vite-hooks/_/
+*.tsbuildinfo
 
-node_modules
-dist
-dist-ssr
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
 *.local
+.npmrc
+.aws/
+.codex/
+.agents/
+graft/.cache/
 
-# Editor directories and files
+# Logs
+logs/
+*.log
+
+# Editor and OS files
 .vscode/*
 !.vscode/extensions.json
-.idea
+.idea/
 .DS_Store
+Thumbs.db
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
-
-storybook-static/
-coverage/
-test-results/
-.vite-hooks/_/
