@@ -1,28 +1,40 @@
 import { useState, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { Preview } from "@storybook/react-vite";
-import { DirectionProvider } from "../src/components/ui/direction";
+import { LocaleProvider } from "../src/lib/i18n/locale-provider";
+import { toLocale, type Locale } from "../src/lib/i18n/messages";
 import "../src/index.css";
 
-document.documentElement.dir = "rtl";
-document.documentElement.lang = "fa";
-
-function StoryProviders({ children }: { children: ReactNode }) {
+function StoryProviders({ children, locale }: { children: ReactNode; locale: Locale }) {
   const [client] = useState(() => new QueryClient());
 
   return (
-    <DirectionProvider direction="rtl">
+    <LocaleProvider locale={locale}>
       <QueryClientProvider client={client}>
         <div className="mx-auto max-w-2xl p-6">{children}</div>
       </QueryClientProvider>
-    </DirectionProvider>
+    </LocaleProvider>
   );
 }
 
 const preview: Preview = {
+  initialGlobals: { locale: "en" },
+  globalTypes: {
+    locale: {
+      description: "Form language and direction",
+      toolbar: {
+        title: "Language",
+        dynamicTitle: true,
+        items: [
+          { value: "en", title: "English", right: "LTR" },
+          { value: "fa", title: "فارسی", right: "RTL" },
+        ],
+      },
+    },
+  },
   decorators: [
     (Story, context) => (
-      <StoryProviders key={context.id}>
+      <StoryProviders key={context.id} locale={toLocale(context.globals.locale)}>
         <Story />
       </StoryProviders>
     ),

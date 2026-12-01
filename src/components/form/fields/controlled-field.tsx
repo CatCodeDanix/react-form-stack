@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/locale-provider";
 import { useId, type ReactNode } from "react";
 import {
   Controller,
@@ -30,6 +31,7 @@ export function ControlledField<T extends FieldValues>({
   inline?: boolean;
   children: (field: ControllerRenderProps<T, Path<T>>, props: ControlProps) => ReactNode;
 }) {
+  const { errorText } = useLocale();
   const id = useId();
   const { control } = useFormContext<T>();
 
@@ -69,7 +71,9 @@ export function ControlledField<T extends FieldValues>({
                 )}
               </>
             )}
-            {error && <FieldError id={errorId}>{error.message}</FieldError>}
+            {error && (
+              <FieldError id={errorId}>{error.message && errorText(error.message)}</FieldError>
+            )}
           </Field>
         );
       }}

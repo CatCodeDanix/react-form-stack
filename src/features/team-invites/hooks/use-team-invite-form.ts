@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/locale-provider";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
@@ -11,6 +12,7 @@ import {
 } from "../schemas/team-invite-form.schema";
 
 export function useTeamInviteForm() {
+  const { t } = useLocale();
   const form = useForm({
     resolver: zodResolver(teamInviteFormSchema),
     defaultValues: toTeamInviteDefaults(),
@@ -37,6 +39,6 @@ export function useTeamInviteForm() {
     onSubmit,
     reset,
     isPending: mutation.isPending,
-    success: mutation.isSuccess ? "دعوت‌نامه‌ها با موفقیت ارسال شدند." : undefined,
+    success: mutation.isSuccess ? t("inviteSuccess") : undefined,
   };
 }

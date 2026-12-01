@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/locale-provider";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
@@ -15,6 +16,7 @@ import {
 } from "../schemas/project-form.schema";
 
 export function useProjectForm(initialData?: ProjectDetail) {
+  const { t } = useLocale();
   const form = useForm({
     resolver: zodResolver(projectFormSchema),
     defaultValues: toProjectFormDefaults(initialData),
@@ -43,7 +45,7 @@ export function useProjectForm(initialData?: ProjectDetail) {
     isPending: mutation.isPending,
     success:
       mutation.isSuccess && (!initialData || mutation.data.id === initialData.id)
-        ? "پروژه با موفقیت ذخیره شد."
+        ? t("projectSuccess")
         : undefined,
   };
 }

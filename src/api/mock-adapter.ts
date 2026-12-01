@@ -1,3 +1,4 @@
+import { persianMessage } from "@/lib/i18n/messages";
 import { AxiosError, AxiosHeaders, type AxiosAdapter } from "axios";
 import type {
   CreateTagRequest,
@@ -31,19 +32,19 @@ export const mockAdapter: AxiosAdapter = async (config) => {
 
   if (config.method === "post" && path === "/tags") {
     const tag: CreateTagRequest = payload;
-    if (tag.slug === "duplicate") reject(422, { slug: ["این شناسه قبلاً ثبت شده است."] });
+    if (tag.slug === "duplicate") reject(422, { slug: [persianMessage("duplicateSlug")] });
   } else if ((config.method === "post" && path === "/projects") || projectId) {
     const project: ProjectUpsertRequest = payload;
-    if (project.title.includes("تکراری"))
-      reject(422, { title: ["پروژه‌ای با این نام از قبل وجود دارد."] });
-    if (project.title.includes("خطا"))
-      reject(400, { non_field_errors: ["در حال حاضر امکان ثبت پروژه جدید وجود ندارد."] });
+    if (project.title.includes("تکراری") || /\bduplicate\b/i.test(project.title))
+      reject(422, { title: [persianMessage("duplicateProject")] });
+    if (project.title.includes("خطا") || /\berror\b/i.test(project.title))
+      reject(400, { non_field_errors: [persianMessage("projectUnavailable")] });
   } else if (config.method === "post" && path === "/team-invites") {
     const invite: TeamInviteRequest = payload;
     const members = Object.fromEntries(
       invite.members.flatMap((member, index) =>
         member.email === "taken@example.com"
-          ? [[index, { email: ["این کاربر قبلاً عضو تیم است."] }]]
+          ? [[index, { email: [persianMessage("memberAlreadyExists")] }]]
           : [],
       ),
     );

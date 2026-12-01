@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/locale-provider";
 import { useId } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { useFieldArray, useWatch } from "react-hook-form";
@@ -11,12 +12,12 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
-import { roleOptions, type TeamInviteFormValues } from "../schemas/team-invite-form.schema";
+import { teamRoles, type TeamInviteFormValues } from "../schemas/team-invite-form.schema";
 import { useTeamInviteForm } from "../hooks/use-team-invite-form";
 
-const formatNumber = new Intl.NumberFormat("fa-IR");
-
 export function TeamInviteForm() {
+  const { t, formatNumber, errorText } = useLocale();
+  const roleOptions = teamRoles.map((value) => ({ value, label: t(value) }));
   const { form, reset, ...submission } = useTeamInviteForm();
   const {
     control,
@@ -32,14 +33,14 @@ export function TeamInviteForm() {
   const footer = (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <Badge variant={isDirty ? "secondary" : "outline"}>
-        {isDirty ? "تغییرات ذخیره‌نشده" : "بدون تغییر"}
+        {isDirty ? t("changesPending") : t("noChanges")}
       </Badge>
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="outline" onClick={reset} disabled={busy || !isDirty}>
-          بازنشانی
+          {t("reset")}
         </Button>
         <Button type="submit" disabled={busy || !isDirty}>
-          {busy ? "در حال ارسال…" : "ارسال دعوت‌نامه‌ها"}
+          {busy ? t("submitting") : t("inviteSubmit")}
         </Button>
       </div>
     </div>
@@ -49,12 +50,12 @@ export function TeamInviteForm() {
     <FormShell
       {...submission}
       form={form}
-      title="دعوت اعضای جدید تیم"
+      title={t("inviteTitle")}
       approach={{
-        label: "سطح ۳ · رندر کاملاً سفارشی",
-        description: "فیلدها، فهرست اعضا و پیام شرطی با JSX تعریف شده‌اند.",
+        label: t("inviteApproach"),
+        description: t("inviteApproachDescription"),
       }}
-      submitLabel="ارسال دعوت‌نامه‌ها"
+      submitLabel={t("inviteSubmit")}
       footer={footer}
     >
       <div className="grid gap-6">
@@ -62,17 +63,17 @@ export function TeamInviteForm() {
           <FormTextField<TeamInviteFormValues>
             name="teamName"
             required
-            label="نام تیم"
-            placeholder="مثلاً تیم طراحی"
+            label={t("teamName")}
+            placeholder={t("teamNamePlaceholder")}
           />
           <FormSelectField<TeamInviteFormValues>
             name="defaultRole"
-            label="نقش پیش‌فرض"
+            label={t("defaultRole")}
             options={roleOptions}
           />
         </div>
         <fieldset className="min-w-0 space-y-3">
-          <legend className="text-sm font-semibold">اعضای تیم</legend>
+          <legend className="text-sm font-semibold">{t("members")}</legend>
           {fields.map((field, index) => {
             const row = formatNumber.format(index + 1);
             return (
@@ -81,11 +82,11 @@ export function TeamInviteForm() {
                 className="grid min-w-0 items-start gap-3 rounded-xl border bg-muted/40 px-4 pb-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto]"
               >
                 <legend className="px-1 text-xs font-semibold text-muted-foreground">
-                  عضو {row}
+                  {t("member", { number: row })}
                 </legend>
                 <FormTextField<TeamInviteFormValues>
                   name={`members.${index}.email`}
-                  label="ایمیل"
+                  label={t("email")}
                   required
                   type="email"
                   dir="ltr"
@@ -93,7 +94,7 @@ export function TeamInviteForm() {
                 />
                 <FormSelectField<TeamInviteFormValues>
                   name={`members.${index}.role`}
-                  label="نقش"
+                  label={t("role")}
                   options={roleOptions}
                 />
                 <Button
@@ -101,7 +102,7 @@ export function TeamInviteForm() {
                   size="icon"
                   variant="ghost"
                   className="justify-self-end sm:mt-7"
-                  aria-label={`حذف عضو ${row}`}
+                  aria-label={t("removeMember", { number: row })}
                   disabled={fields.length === 1}
                   onClick={() => remove(index)}
                 >
@@ -110,19 +111,19 @@ export function TeamInviteForm() {
               </fieldset>
             );
           })}
-          {membersError && <FieldError>{membersError}</FieldError>}
+          {membersError && <FieldError>{errorText(membersError)}</FieldError>}
           <Button
             type="button"
             variant="outline"
             onClick={() => append({ email: "", role: getValues("defaultRole") })}
           >
-            <Plus /> افزودن عضو
+            <Plus /> {t("addMember")}
           </Button>
         </fieldset>
         <div className="grid gap-4">
           <FormSwitchField<TeamInviteFormValues>
             name="sendWelcomeEmail"
-            label="ارسال ایمیل خوشامدگویی"
+            label={t("sendWelcome")}
             expanded={sendWelcomeEmail}
             controls={noteId}
           />
@@ -130,8 +131,8 @@ export function TeamInviteForm() {
             {sendWelcomeEmail && (
               <FormTextareaField<TeamInviteFormValues>
                 name="welcomeNote"
-                label="پیام خوشامدگویی (اختیاری)"
-                placeholder="پیامی برای اعضای جدید بنویسید"
+                label={t("welcomeNote")}
+                placeholder={t("welcomePlaceholder")}
               />
             )}
           </div>

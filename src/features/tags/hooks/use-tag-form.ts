@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/locale-provider";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
@@ -11,6 +12,7 @@ import {
 } from "../schemas/tag-form.schema";
 
 export function useTagForm() {
+  const { t } = useLocale();
   const form = useForm({
     resolver: zodResolver(tagFormSchema),
     defaultValues: toTagFormDefaults(),
@@ -31,6 +33,6 @@ export function useTagForm() {
     form,
     onSubmit,
     isPending: mutation.isPending,
-    success: mutation.isSuccess ? "برچسب با موفقیت ثبت شد." : undefined,
+    success: mutation.isSuccess ? t("tagSuccess") : undefined,
   };
 }

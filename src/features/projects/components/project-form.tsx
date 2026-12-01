@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/locale-provider";
 import type { ProjectDetail } from "@/api/generated/types.gen";
 import { AutoFormFields, FormShell } from "@/components/form";
 import { useProjectForm } from "../hooks/use-project-form";
@@ -13,44 +14,49 @@ export function ProjectForm({ initialData }: { initialData?: ProjectDetail }) {
 }
 
 function ProjectFormContent({ initialData }: { initialData?: ProjectDetail }) {
+  const { t } = useLocale();
   const submission = useProjectForm(initialData);
 
   return (
     <FormShell
       {...submission}
-      title={initialData ? "ویرایش پروژه" : "ایجاد پروژه"}
+      title={initialData ? t("editProject") : t("createProject")}
       approach={{
-        label: "سطح ۲ · رندر ترکیبی",
-        description: "فیلدها خودکار ساخته می‌شوند و کنترل بودجه سفارشی است.",
+        label: t("projectApproach"),
+        description: t("projectApproachDescription"),
       }}
-      submitLabel={initialData ? "ذخیره تغییرات" : "ثبت پروژه"}
+      submitLabel={initialData ? t("saveChanges") : t("projectSubmit")}
     >
       <AutoFormFields<ProjectFormInput, ProjectFormValues>
         schema={projectFormSchema}
         columns={2}
         order={["title", "status", "budget", "website", "description"]}
         config={{
-          title: { label: "نام پروژه", required: true, placeholder: "مثلاً بازطراحی وب‌سایت" },
+          title: {
+            label: t("projectName"),
+            required: true,
+            placeholder: t("projectNamePlaceholder"),
+          },
           status: {
-            label: "وضعیت",
+            label: t("projectStatus"),
             options: [
-              { value: "draft", label: "پیش‌نویس" },
-              { value: "active", label: "فعال" },
-              { value: "archived", label: "بایگانی‌شده" },
+              { value: "draft", label: t("statusDraft") },
+              { value: "active", label: t("statusActive") },
+              { value: "archived", label: t("statusArchived") },
             ],
           },
           budget: { render: () => <ProjectBudgetField />, colSpan: 2 },
           website: {
-            label: "وب‌سایت (اختیاری)",
+            label: t("projectWebsite"),
             type: "url",
             placeholder: "https://example.com",
             dir: "ltr",
             colSpan: 2,
           },
           description: {
-            label: "توضیحات (اختیاری)",
+            label: t("projectDescription"),
             type: "textarea",
-            placeholder: "خلاصه‌ای از هدف پروژه",
+            placeholder: t("projectDescriptionPlaceholder"),
             colSpan: 2,
           },
         }}

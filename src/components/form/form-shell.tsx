@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/locale-provider";
 import { useId, useRef, type ReactNode } from "react";
 import {
   FormProvider,
@@ -32,6 +33,7 @@ export function FormShell<T extends FieldValues, Output extends FieldValues>({
   footer?: ReactNode;
   children: ReactNode;
 }) {
+  const { t, errorText } = useLocale();
   const headingId = useId();
   const approachId = approach ? `${headingId}-approach` : undefined;
   const locked = useRef(false);
@@ -74,7 +76,7 @@ export function FormShell<T extends FieldValues, Output extends FieldValues>({
         {errors.root?.serverError?.message && (
           <Alert variant="destructive">
             <CircleAlert />
-            <AlertDescription>{errors.root.serverError.message}</AlertDescription>
+            <AlertDescription>{errorText(errors.root.serverError.message)}</AlertDescription>
           </Alert>
         )}
         {success && !isDirty && (
@@ -90,7 +92,7 @@ export function FormShell<T extends FieldValues, Output extends FieldValues>({
         {footer ?? (
           <div className="flex justify-end">
             <Button type="submit" disabled={busy || !isDirty}>
-              {busy ? "در حال ارسال…" : submitLabel}
+              {busy ? t("submitting") : submitLabel}
             </Button>
           </div>
         )}
