@@ -1,7 +1,8 @@
+import { persianMessage } from "@/lib/i18n/messages";
 import { getBy } from "@tanstack/react-form";
 import { isAxiosError } from "axios";
 
-const fallback = "خطایی در ارتباط با سرور رخ داد. لطفاً دوباره تلاش کنید.";
+const fallback = persianMessage("serverFallback");
 const rootKeys = new Set(["detail", "non_field_errors"]);
 
 export function toServerError(error: unknown, values: unknown) {

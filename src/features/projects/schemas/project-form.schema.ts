@@ -1,3 +1,4 @@
+import { numbers, persianMessage } from "@/lib/i18n/messages";
 import { z } from "zod";
 import type { ProjectDetail, ProjectUpsertRequest } from "@/api/generated/types.gen";
 import { zProjectUpsertRequest } from "@/api/generated/zod.gen";
@@ -6,12 +7,14 @@ import { emptyToUndefined, requiredText, withPersianError } from "@/lib/form/zod
 const fields = zProjectUpsertRequest.shape;
 export const budgetMin = fields.budget.minValue!;
 export const budgetMax = fields.budget.maxValue!;
-const numberFormat = new Intl.NumberFormat("fa-IR");
-const budgetError = `بودجه باید بین ${numberFormat.format(budgetMin)} و ${numberFormat.format(budgetMax)} میلیون تومان باشد.`;
+export const budgetError = persianMessage("budgetRange", {
+  min: numbers.fa.format(budgetMin),
+  max: numbers.fa.format(budgetMax),
+});
 
 export const projectFormSchema = zProjectUpsertRequest.extend({
-  title: requiredText(fields.title, "نام پروژه را وارد کنید."),
-  status: withPersianError(fields.status, "وضعیت پروژه را انتخاب کنید."),
+  title: requiredText(fields.title, persianMessage("projectNameRequired")),
+  status: withPersianError(fields.status, persianMessage("projectStatusRequired")),
   budget: z
     .number({ error: budgetError })
     .min(budgetMin, budgetError)
@@ -21,10 +24,7 @@ export const projectFormSchema = zProjectUpsertRequest.extend({
     .string()
     .transform(emptyToUndefined)
     .pipe(
-      withPersianError(
-        fields.website.unwrap(),
-        "نشانی وب را کامل وارد کنید، مانند https://example.com.",
-      ).optional(),
+      withPersianError(fields.website.unwrap(), persianMessage("projectUrlInvalid")).optional(),
     ),
 });
 

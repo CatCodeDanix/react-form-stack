@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/locale-provider";
 import { useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useAppForm } from "@/components/form/use-app-form";
@@ -14,6 +15,7 @@ import {
 } from "../schemas/project-form.schema";
 
 export function useProjectForm(initialData?: ProjectDetail) {
+  const { t } = useLocale();
   const create = useMutation(createProjectMutation());
   const update = useMutation(updateProjectMutation());
   const mutation = initialData ? update : create;
@@ -47,7 +49,7 @@ export function useProjectForm(initialData?: ProjectDetail) {
     isPending: mutation.isPending,
     success:
       mutation.isSuccess && (!initialData || mutation.data.id === initialData.id)
-        ? "پروژه با موفقیت ذخیره شد."
+        ? t("projectSuccess")
         : undefined,
   };
 }

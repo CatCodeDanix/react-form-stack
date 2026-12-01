@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/locale-provider";
 import { useId, type ReactNode } from "react";
 import { useSelector } from "@tanstack/react-form";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
@@ -25,6 +26,7 @@ export function ControlledField<T>({
   inline?: boolean;
   children: (field: ReturnType<typeof useFieldContext<T>>, props: ControlProps) => ReactNode;
 }) {
+  const { errorText } = useLocale();
   const id = useId();
   const field = useFieldContext<T>();
   const meta = useSelector(field.store, (state) => state.meta);
@@ -68,7 +70,7 @@ export function ControlledField<T>({
           {descriptionElement}
         </>
       )}
-      {error && <FieldError id={errorId}>{error}</FieldError>}
+      {error && <FieldError id={errorId}>{errorText(error)}</FieldError>}
     </Field>
   );
 }

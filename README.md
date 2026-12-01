@@ -1,6 +1,6 @@
 # form-stack
 
-A React reference for Persian, right-to-left forms. The examples use shadcn/ui with Base UI and an OpenAPI contract that Hey API turns into TypeScript types, an Axios client, TanStack Query mutations, and Zod schemas.
+A React reference for forms in English (LTR) and Persian (RTL). The examples use shadcn/ui with Base UI and an OpenAPI contract that Hey API turns into TypeScript types, an Axios client, TanStack Query mutations, and Zod schemas.
 
 | Branch          | Form library    |
 | --------------- | --------------- |
@@ -18,7 +18,7 @@ vp install --frozen-lockfile
 vp dev
 ```
 
-Open the app at [localhost:5173](http://localhost:5173). Run `vpr storybook` to open [Storybook at localhost:6006](http://localhost:6006). The stories are grouped under **فرم‌ها**. Interaction stories run automatically when opened. Both surfaces use a local Axios mock, so they work without a backend or credentials.
+Open the app at [localhost:5173](http://localhost:5173). Run `vpr storybook` to open [Storybook at localhost:6006](http://localhost:6006). Use the language button in the app header or the **Language** toolbar in Storybook. English is the default, and the app remembers your selection. The Storybook examples are under **Forms**. Interaction stories run automatically when opened. Both surfaces use a local Axios mock, so they work without a backend or credentials.
 
 ## Form approaches
 
@@ -44,7 +44,7 @@ See the [adoption guide](./docs/adoption.md) to trace a submission, try validati
 | `vp build`                            | Build the app into `dist/`                                                         |
 | `vpr build-storybook`                 | Build Storybook into `storybook-static/`                                           |
 
-The browser suite reuses seven Storybook interactions and checks app navigation and Select layout. Coverage measures authored TypeScript and React source and excludes generated code, stories, and tests. The thresholds are 90% for lines and statements and 85% for branches and functions. [GitHub Actions](./.github/workflows/ci.yml) runs the checks, coverage, API regeneration check, and both builds for pushes and pull requests on either branch.
+The browser suite runs the Storybook interactions in both languages and checks app navigation, language switching, and Select layout. Coverage measures authored TypeScript and React source and excludes generated code, stories, and tests. The thresholds are 90% for lines and statements and 85% for branches and functions. [GitHub Actions](./.github/workflows/ci.yml) runs the checks, coverage, API regeneration check, and both builds for pushes and pull requests on either branch.
 
 Dependency installation sets up the Vite+ pre-commit dispatcher in Git checkouts. The hook uses `vp staged` to format and check staged files. Use Git 2.32 or later. Run `vp hooks status` to inspect the dispatcher or `vp hooks enable` to install it explicitly.
 

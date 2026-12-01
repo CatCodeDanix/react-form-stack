@@ -1,3 +1,4 @@
+import { persianMessage } from "@/lib/i18n/messages";
 import type { z } from "zod";
 import type { CreateTagRequest } from "@/api/generated/types.gen";
 import { zCreateTagRequest } from "@/api/generated/zod.gen";
@@ -6,10 +7,10 @@ import { requiredText, withPersianError } from "@/lib/form/zod-helpers";
 const fields = zCreateTagRequest.shape;
 
 export const tagFormSchema = zCreateTagRequest.extend({
-  name: requiredText(fields.name, "نام برچسب را وارد کنید."),
-  slug: requiredText(fields.slug, "شناسه برچسب را وارد کنید."),
-  category: withPersianError(fields.category, "یک دسته‌بندی انتخاب کنید."),
-  isActive: withPersianError(fields.isActive, "وضعیت برچسب را مشخص کنید."),
+  name: requiredText(fields.name, persianMessage("tagNameRequired")),
+  slug: requiredText(fields.slug, persianMessage("tagSlugRequired")),
+  category: withPersianError(fields.category, persianMessage("tagCategoryRequired")),
+  isActive: withPersianError(fields.isActive, persianMessage("tagStateRequired")),
 });
 
 export type TagFormInput = z.input<typeof tagFormSchema>;

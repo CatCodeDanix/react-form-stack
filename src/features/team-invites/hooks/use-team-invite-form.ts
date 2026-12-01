@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/locale-provider";
 import { useMutation } from "@tanstack/react-query";
 import { useAppForm } from "@/components/form/use-app-form";
 import { createTeamInviteMutation } from "@/api/generated/@tanstack/react-query.gen";
@@ -9,6 +10,7 @@ import {
 } from "../schemas/team-invite-form.schema";
 
 export function useTeamInviteForm() {
+  const { t } = useLocale();
   const mutation = useMutation(createTeamInviteMutation());
 
   const form = useAppForm({
@@ -34,6 +36,6 @@ export function useTeamInviteForm() {
       mutation.reset();
     },
     isPending: mutation.isPending,
-    success: mutation.isSuccess ? "دعوت‌نامه‌ها با موفقیت ارسال شدند." : undefined,
+    success: mutation.isSuccess ? t("inviteSuccess") : undefined,
   };
 }

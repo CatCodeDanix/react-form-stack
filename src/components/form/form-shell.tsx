@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/locale-provider";
 import { useId, useRef, type ReactNode } from "react";
 import { useSelector, type AnyFormApi } from "@tanstack/react-form";
 import { CircleAlert, CircleCheck } from "lucide-react";
@@ -25,6 +26,7 @@ export function FormShell({
   footer?: ReactNode;
   children: ReactNode;
 }) {
+  const { t, errorText } = useLocale();
   const headingId = useId();
   const approachId = approach ? `${headingId}-approach` : undefined;
   const locked = useRef(false);
@@ -79,7 +81,7 @@ export function FormShell({
       {serverMessage && (
         <Alert variant="destructive">
           <CircleAlert />
-          <AlertDescription>{serverMessage}</AlertDescription>
+          <AlertDescription>{errorText(serverMessage)}</AlertDescription>
         </Alert>
       )}
       {success && !isDirty && (
@@ -95,7 +97,7 @@ export function FormShell({
       {footer ?? (
         <div className="flex justify-end">
           <Button type="submit" disabled={busy || !isDirty}>
-            {busy ? "در حال ارسال…" : submitLabel}
+            {busy ? t("submitting") : submitLabel}
           </Button>
         </div>
       )}
