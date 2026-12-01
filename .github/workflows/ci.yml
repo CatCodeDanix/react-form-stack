@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main, tanstack-form]
+  pull_request:
+    branches: [main, tanstack-form]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VP_GIT_HOOKS: "0"
+      STORYBOOK_DISABLE_TELEMETRY: "1"
+    steps:
+      - uses: actions/checkout@v6.0.3
+        with:
+          persist-credentials: false
+      - uses: voidzero-dev/setup-vp@v1.21.2
+        with:
+          node-version: "24"
+          cache: true
+          run-install: false
+      - name: Install dependencies
+        run: vp install --frozen-lockfile
+      - name: Install Chromium
+        run: vp exec playwright install --with-deps chromium
+      - name: Check formatting, lint, and types
+        run: |
+          vp check
+          vp exec tsc -b
+      - name: Check the generated API
+        run: |
+          vpr api:generate
+          git diff --exit-code -- src/api/generated
+          test -z "$(git ls-files --others --exclude-standard -- src/api/generated)"
+      - name: Test with coverage
+        run: vpr test:coverage
+      - name: Build the app and Storybook
+        run: |
+          vp build
+          vpr build-storybook

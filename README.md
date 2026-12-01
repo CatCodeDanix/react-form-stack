@@ -1,18 +1,13 @@
 # form-stack
 
-This is the TanStack Form variant. The local `main` branch contains the React Hook Form baseline.
+A React reference for Persian, right-to-left forms. The examples use shadcn/ui with Base UI and an OpenAPI contract that Hey API turns into TypeScript types, an Axios client, TanStack Query mutations, and Zod schemas.
 
-Three Persian RTL form demos use shadcn/ui with Base UI and share the same OpenAPI contract and local Axios mock. You can run the app and Storybook independently.
+| Branch          | Form library    |
+| --------------- | --------------- |
+| `main`          | React Hook Form |
+| `tanstack-form` | TanStack Form   |
 
-## Form approaches
-
-Each form shows its approach in the app and in Storybook.
-
-| Form         | Approach                                                                       |
-| ------------ | ------------------------------------------------------------------------------ |
-| Tags         | Tier 1. Every field is rendered from the Zod schema.                           |
-| Projects     | Tier 2. The schema renders most fields and a custom slider handles the budget. |
-| Team invites | Tier 3. JSX defines the fields, member rows, and conditional welcome note.     |
+Both branches demonstrate the same forms, API responses, and UI. Clone the repo using GitHub's **Code** menu. To try the alternate version, run `git switch tanstack-form` and reinstall dependencies.
 
 ## Run locally
 
@@ -20,44 +15,41 @@ Use Node.js 24 LTS (24.11 or later) and [Vite+](https://viteplus.dev/guide/). Vi
 
 ```sh
 vp install --frozen-lockfile
-vpr storybook
+vp dev
 ```
 
-Storybook opens at [http://localhost:6006](http://localhost:6006). Under **فرم‌ها**, open the tag, project, or team invite stories. The interaction stories run their steps when opened.
+Open the app at [localhost:5173](http://localhost:5173). Run `vpr storybook` to open [Storybook at localhost:6006](http://localhost:6006). The stories are grouped under **فرم‌ها**. Interaction stories run automatically when opened. Both surfaces use a local Axios mock, so they work without a backend or credentials.
 
-| Command               | Purpose                                                                         |
-| --------------------- | ------------------------------------------------------------------------------- |
-| `vp dev`              | Start the Vite+ app on port 5173 by default                                     |
-| `vpr storybook`       | Start Storybook on port 6006 by default                                         |
-| `vp check`            | Check formatting, lint, and types                                               |
-| `vp build`            | Build the app into `dist/`                                                      |
-| `vpr build-storybook` | Build Storybook into `storybook-static/`                                        |
-| `vpr api:generate`    | Regenerate the client and schemas from [openapi/spec.json](./openapi/spec.json) |
+## Form approaches
 
-Storybook's framework and story discovery are set in [.storybook/main.ts](./.storybook/main.ts). Its Persian RTL and Query providers are in [.storybook/preview.tsx](./.storybook/preview.tsx). Each form's stories live next to its component under [src/features](./src/features).
+| Form         | Approach                                                                       |
+| ------------ | ------------------------------------------------------------------------------ |
+| Tags         | Tier 1. The Zod schema renders every field.                                    |
+| Projects     | Tier 2. The schema renders most fields and a custom slider handles the budget. |
+| Team invites | Tier 3. JSX defines the fields, member rows, and conditional welcome note.     |
 
-## Checks and tests
+See the [adoption guide](./docs/adoption.md) to trace a submission, try validation failures, connect a backend, or add a form.
 
-`vp check` runs Oxfmt and type-aware Oxlint. The Vite+ pre-commit hook runs `vp staged` to check and format staged files. Dependency installation configures the dispatcher in a Git checkout. Use Git 2.32 or later for staged checks. Use `vp hooks status` to check the dispatcher or `vp hooks enable` to install it explicitly.
+## Checks and builds
 
-```sh
-vp exec playwright install chromium
-vp test
-vpr test:coverage
-```
+| Command                               | Purpose                                                                            |
+| ------------------------------------- | ---------------------------------------------------------------------------------- |
+| `vp check`                            | Run Oxfmt and type-aware Oxlint                                                    |
+| `vp exec tsc -b`                      | Type-check the app and tooling                                                     |
+| `vp exec playwright install chromium` | Install Chromium for the browser suite                                             |
+| `vp test`                             | Run the Node and Chromium suites during development                                |
+| `vp test --project unit`              | Run the Node suite without starting Chromium                                       |
+| `vpr test:coverage`                   | Run both suites once and write the report to `coverage/index.html`                 |
+| `vpr api:generate`                    | Regenerate the client and schemas from [the OpenAPI contract](./openapi/spec.json) |
+| `vp build`                            | Build the app into `dist/`                                                         |
+| `vpr build-storybook`                 | Build Storybook into `storybook-static/`                                           |
 
-`vp test` runs the unit and API contract tests in Node and reuses all seven Storybook interactions in Chromium. It also checks the app switcher and Select layout. Use `vp test --project unit` to run the Node suite by itself. The coverage command writes an HTML report to `coverage/index.html` and measures authored TypeScript and React source, excluding generated clients and test files. It requires at least 90% line and statement coverage and 85% branch and function coverage.
+The browser suite reuses seven Storybook interactions and checks app navigation and Select layout. Coverage measures authored TypeScript and React source and excludes generated code, stories, and tests. The thresholds are 90% for lines and statements and 85% for branches and functions. [GitHub Actions](./.github/workflows/ci.yml) runs the checks, coverage, API regeneration check, and both builds for pushes and pull requests on either branch.
 
-## Form state
+Dependency installation sets up the Vite+ pre-commit dispatcher in Git checkouts. The hook uses `vp staged` to format and check staged files. Use Git 2.32 or later. Run `vp hooks status` to inspect the dispatcher or `vp hooks enable` to install it explicitly.
 
-TanStack Form provides typed field bindings, validation state, and invite rows. The app validates with the generated Zod schemas and parses their output before sending it through the existing Axios and TanStack Query mutations. Submission errors map to the form alert or to a specific field such as `members[1].email`.
+Storybook 10.6.9 declares an optional Vite+ peer range of `^0.1.15 || ^0.2.0`, so the install warns about Vite+ 1.8.0. Both Storybook development and static builds work with these pinned versions. TypeScript 5.9.3 supplies the compiler API used by the pinned Hey API generator.
 
-## UI components
+## License
 
-[components.json](./components.json) selects the Base UI Nova style and enables RTL. The form selects use an anchored, non-modal popup so opening the option list keeps the page scrollbar in place.
-
-## Toolchain compatibility
-
-Storybook 10.6.9 declares an optional `vite-plus` peer range of `^0.1.15 || ^0.2.0`. pnpm reports a mismatch with Vite+ 1.8.0. Storybook development and production builds were verified with these installed versions.
-
-TypeScript 5.9.3 supplies the compiler API used by the pinned Hey API generator. The generated files in `src/api/generated/` can be regenerated from the contract.
+[MIT](./LICENSE). The license includes notices for the shadcn/ui source, Vite scaffold, and Hey API generated runtime. Installed dependencies retain their own licenses.
