@@ -1,4 +1,4 @@
-# form-stack
+# react-form-stack
 
 A React reference for forms in English (LTR) and Persian (RTL). The examples use shadcn/ui with Base UI and an OpenAPI contract that Hey API turns into TypeScript types, an Axios client, TanStack Query mutations, and Zod schemas.
 

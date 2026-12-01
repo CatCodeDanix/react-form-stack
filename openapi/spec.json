@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "form-stack",
+    "title": "react-form-stack",
     "version": "1.0.0"
   },
   "servers": [

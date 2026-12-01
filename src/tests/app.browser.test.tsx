@@ -5,7 +5,7 @@ import App from "@/App";
 import "@/index.css";
 
 test("starts in English and switches language without losing the current form draft", async () => {
-  const storageKey = "form-stack:locale";
+  const storageKey = "react-form-stack:locale";
   localStorage.removeItem(storageKey);
   const container = document.body.appendChild(document.createElement("div"));
   let root = createRoot(container);
@@ -62,7 +62,7 @@ test.each([
     inviteTitle: "دعوت اعضای جدید تیم",
   },
 ])("keeps the Select layout stable in $direction", async (copy) => {
-  localStorage.setItem("form-stack:locale", copy.locale);
+  localStorage.setItem("react-form-stack:locale", copy.locale);
   await page.viewport(1050, 620);
   const scrollbarStyle = document.createElement("style");
   scrollbarStyle.textContent = "html::-webkit-scrollbar { width: 15px; }";
@@ -100,6 +100,6 @@ test.each([
     root.unmount();
     container.remove();
     scrollbarStyle.remove();
-    localStorage.removeItem("form-stack:locale");
+    localStorage.removeItem("react-form-stack:locale");
   }
 });
