@@ -14,7 +14,7 @@ const forms = [
   { id: "invites", Icon: UserRoundPlus, Form: TeamInviteForm },
 ] as const;
 
-const localeStorageKey = "form-stack:locale";
+const localeStorageKey = "react-form-stack:locale";
 
 function preferredLocale() {
   try {
@@ -48,7 +48,7 @@ export default function App() {
           <header className="mb-5 flex items-center justify-between gap-3">
             <h1 className="text-3xl font-bold tracking-tight text-primary">
               <bdi lang="en" dir="ltr">
-                form-stack
+                react-form-stack
               </bdi>
             </h1>
             <Button type="button" variant="outline" onClick={switchLanguage}>
