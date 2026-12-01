@@ -1,0 +1,63 @@
+@import "@fontsource-variable/vazirmatn";
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@theme inline {
+  --font-sans: "Vazirmatn Variable", sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: white;
+  --color-secondary: var(--muted);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--muted);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--primary);
+}
+
+:root {
+  --background: #f3f8f7;
+  --foreground: #172d2b;
+  --card: #fff;
+  --primary: #0a635b;
+  --muted: #e9f2f0;
+  --muted-foreground: #4a6763;
+  --destructive: #a72e3b;
+  --border: #d5e4e1;
+  --input: #a3bbb6;
+}
+
+@layer base {
+  #root,
+  #storybook-root {
+    isolation: isolate;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  [data-slot="input"],
+  [data-slot="select-trigger"],
+  [data-slot="button"] {
+    @apply min-h-10;
+  }
+
+  [data-slot="switch"][aria-invalid="true"] {
+    @apply border-destructive;
+  }
+}
